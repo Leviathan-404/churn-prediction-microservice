@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & sensitive info
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+ml_env/
+venv/
+env/
+ENV/
+.venv/
+churn/
+
+# Testing & linting caches / reports
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+pylint.log
+
+# Jupyter / exploratory notebooks
+.ipynb_checkpoints/
+
+# IDE / Editor configuration
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Temporary / testing files
+.pytest_cache/
+*.log

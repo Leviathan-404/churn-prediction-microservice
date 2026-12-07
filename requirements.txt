@@ -1,0 +1,13 @@
+pandas==3.1.2
+fastapi==0.141.1
+scikit-learn==1.9.1
+pydantic==2.13.5
+joblib==1.6.0
+uvicorn==0.54.0
+xgboost==3.2.0
+seaborn==0.13.2
+ipykernel==7.4.0
+black==26.10.1
+pylint==4.1.5
+pytest==9.2.0
+pytest-cov==7.1.0
