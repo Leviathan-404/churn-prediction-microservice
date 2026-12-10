@@ -2,6 +2,7 @@
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![License](https://img.shields.io/github/license/Leviathan-404/churn-prediction-microservice)
+![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)
 
 # Telco Customer Churn Prediction
 
