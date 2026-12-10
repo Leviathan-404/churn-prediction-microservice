@@ -36,7 +36,7 @@ Results from 5-fold stratified cross-validation (`n = 5,634`) and a held-out str
 | **Precision (Churn / `Yes`)** | `0.6200` | `0.5900` | Around three out of five flagged accounts actually churn, keeping outreach targeted. |
 | **Recall (Churn / `Yes`)** | `0.6500` | `0.6310` | Catches over three out of five churning accounts before they leave. |
 | **F1-Score (Churn / `Yes`)** | `0.6400` | `0.6098` | Balances catching churners against false alarms. |
-| **Accuracy (Overall)** | `0.8000` | — | `0.80` across `5,634` CV rows (`No`: `0.87` precision / `0.86` recall / `0.87` F1, `n = 4,139`; `Yes`: `0.62` precision / `0.65` recall / `0.64` F1, `n = 1,495`). |
+| **Accuracy (Overall)** | `0.8000` | `0.7857` | `0.80` across `5,634` CV rows (`No`: `0.87` precision / `0.86` recall / `0.87` F1, `n = 4,139`; `Yes`: `0.62` precision / `0.65` recall / `0.64` F1, `n = 1,495`) and `0.7857` on the `1,409`-row holdout split. |
 
 - **Per-Fold Balanced Accuracy:** `[0.7558, 0.7131, 0.7533, 0.7845, 0.7649]` (Mean: `0.7543`)
 - **CV Classification Summary (`n = 5,634`):** Overall accuracy `0.80` (`macro avg`: `0.75`, `weighted avg` F1: `0.80`); `No` (`n = 4,139`) F1 `0.87`, `Yes` (`n = 1,495`) F1 `0.64`.
