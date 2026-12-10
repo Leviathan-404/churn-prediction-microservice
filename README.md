@@ -6,64 +6,67 @@
 
 # Telco Customer Churn Prediction
 
-Production-oriented customer churn scoring pipeline built with Python, `scikit-learn`, and automated CI checks—translating subscriber risk probabilities into prioritized retention tiers.
+A FastAPI service and machine learning pipeline built with Python and `scikit-learn` that estimates customer churn probability and assigns risk tiers (`LOW RISK`, `MEDIUM RISK`, `HIGH RISK`).
 
 ## Overview
-Acquiring a new telecommunications subscriber typically costs substantially more than retaining an existing one. Using the IBM Telco Customer Churn dataset (`7,043` records across demographic, contract, service, and billing attributes), this project demonstrates end-to-end data hygiene, leak-free modeling, and actionable business segmentation:
+Keeping existing telecom customers is usually much cheaper than signing up new ones. Using the IBM Telco Customer Churn dataset (`7,043` customer records covering account, service, and billing details), this project covers data cleaning, model training, API validation, and risk grouping:
 
-* **Leak-Free Preprocessing & Edge-Case Handling:** Coerces blank/whitespace strings in `TotalCharges` (common in new accounts) to `NaN` and keeps all imputation, encoding, and scaling inside a single `scikit-learn` `ColumnTransformer` pipeline (`churn_pipeline.pkl`) so training and inference stay identical.
-* **Rigorous Validation:** Benchmarks generalization using 5-fold stratified cross-validation (`n = 5,634`) alongside a held-out stratified test set (`n = 1,409`).
-* **Actionable Business Mapping:** Converts raw churn probabilities into three operational retention tiers (**Low**, **Medium**, **High**) aligned with outreach cost and retention urgency.
-* **Automated Quality Gates:** Enforces code style and test reliability on every commit via `pylint`, `pytest`, and GitHub Actions CI.
+- **Consistent Preprocessing:** Turns blank or space-only values in `TotalCharges` (common for brand-new accounts) into missing values (`NaN`) and keeps all cleaning, encoding, and scaling inside one `scikit-learn` pipeline (`churn_pipeline.pkl`) so training and serving use the exact same steps.
+- **Cross-Validation & Holdout Checks:** Evaluates the model with 5-fold stratified cross-validation (`n = 5,634`) and a held-out stratified test split (`n = 1,409`).
+- **Risk Tiers:** Turns predicted churn probabilities into three clear buckets (`LOW RISK`, `MEDIUM RISK`, `HIGH RISK`) to help prioritize retention follow-ups.
+- **Automated Checks:** Runs `pytest`, `pytest-cov`, `black`, and `pylint` locally and in GitHub Actions.
 
-### Current Scope & Planned Extensions
-* [x] Unified preprocessing and classification pipeline (`churn_pipeline.pkl`)
-* [x] 5-fold stratified CV and holdout test evaluation
-* [x] Automated CI workflow with `pylint` and `pytest`
-* [ ] FastAPI `/predict` inference service with Pydantic schema validation
-* [ ] Executive BI dashboard segmented by retention risk tier
+### Current Status & Next Ideas
+- [x] Saved preprocessing and classification pipeline (`churn_pipeline.pkl`)
+- [x] 5-fold cross-validation and holdout test evaluation
+- [x] FastAPI `/predict` endpoint with Pydantic validation and `pytest` tests
+- [x] GitHub Actions workflow for linting and tests
+- [ ] Summary dashboard grouped by churn risk tier
 
 ## Model Evaluation & Retention Tiers
 
 ### Performance Summary
-Evaluated on a held-out stratified test split (`n = 1,409`) and 5-fold stratified cross-validation (`n = 5,634`) using `churn_pipeline.pkl`:
+Results from 5-fold stratified cross-validation (`n = 5,634`) and a held-out stratified test split (`n = 1,409`) using `churn_pipeline.pkl`:
 
-| Metric | Holdout Test | 5-Fold CV (Churn Class) | Operational Takeaway |
+| Metric | 5-Fold CV | Holdout Test | Notes |
 | :--- | :--- | :--- | :--- |
-| **ROC-AUC** | `0.8444` | — | Strong rank separation between churning and retained customers across decision thresholds. |
-| **PR-AUC** | `0.6547` | — | Solid precision-recall balance under class imbalance (~26.5% churn base rate). |
-| **Recall (Churn)** | `0.6310` | `0.6500` | Catches nearly two-thirds of churning accounts before cancellation—limiting missed-revenue losses. |
-| **Precision (Churn)** | `0.5900` | `0.6200` | Keeps retention offers focused on genuine at-risk accounts rather than blanket discounts. |
-| **F1-Score (Churn)** | `0.6098` | `0.6400` | Balanced trade-off between catching churners and controlling outreach overhead. |
-| **Balanced Accuracy** | — | `0.7543` | Consistent class-balanced performance across cross-validation folds. |
+| **ROC-AUC** | `0.8500` | `0.8444` | Separates churning and staying customers well across thresholds. |
+| **PR-AUC** | `0.6711` | `0.6547` | Holds up well given roughly 26.5% churn in the data. |
+| **Balanced Accuracy** | `0.7543` | `0.7363` | Steady across folds (`[0.7558, 0.7131, 0.7533, 0.7845, 0.7649]`) and the test split. |
+| **Precision (Churn / `Yes`)** | `0.6200` | `0.5900` | Around three out of five flagged accounts actually churn, keeping outreach targeted. |
+| **Recall (Churn / `Yes`)** | `0.6500` | `0.6310` | Catches over three out of five churning accounts before they leave. |
+| **F1-Score (Churn / `Yes`)** | `0.6400` | `0.6098` | Balances catching churners against false alarms. |
+| **Accuracy (Overall)** | `0.8000` | — | `0.80` across `5,634` CV rows (`No`: `0.87` precision / `0.86` recall / `0.87` F1, `n = 4,139`; `Yes`: `0.62` precision / `0.65` recall / `0.64` F1, `n = 1,495`). |
+
+- **Per-Fold Balanced Accuracy:** `[0.7558, 0.7131, 0.7533, 0.7845, 0.7649]` (Mean: `0.7543`)
+- **CV Classification Summary (`n = 5,634`):** Overall accuracy `0.80` (`macro avg`: `0.75`, `weighted avg` F1: `0.80`); `No` (`n = 4,139`) F1 `0.87`, `Yes` (`n = 1,495`) F1 `0.64`.
 
 ### Risk Tier Mapping & Retention Actions
-Instead of relying on a single `0.50` cutoff, predicted churn probabilities ($P(\text{churn})$) group accounts into actionable retention tiers:
+Rather than using a single `0.50` cutoff, predicted churn probabilities ($P(\text{churn})$) map to three practical groups:
 
-| Risk Tier | Probability Range | Typical Subscriber Profile | Recommended Retention Action |
+| Risk Tier | Probability Range | Typical Customer | Suggested Follow-Up |
 | :--- | :--- | :--- | :--- |
-| **Low Risk** | $P < 0.30$ | Longer-tenure or term-contract subscribers with steady billing | Standard lifecycle engagement; avoid unnecessary promotional discounting. |
-| **Medium Risk** | $0.30 \le P < 0.65$ | Month-to-month accounts with moderate tenure or single/limited add-ons | Automated onboarding tips, bundle education, or term-plan upgrade prompts. |
-| **High Risk** | $P \ge 0.65$ | Early-tenure, month-to-month fiber accounts without tech support/security add-ons | Priority retention outreach, targeted contract incentives, or proactive support follow-up. |
+| **LOW RISK** | $P < 0.30$ | Longer tenure or multi-month/term contract with steady payments | Normal account check-ins; no need for extra retention discounts. |
+| **MEDIUM RISK** | $0.30 \le P < 0.65$ | Month-to-month plan with moderate tenure or few add-ons | Helpful usage tips, plan info, or term-contract options. |
+| **HIGH RISK** | $P \ge 0.65$ | Newer month-to-month fiber customers without tech support or online security | Direct outreach, support check, or targeted retention offer. |
 
-### Key Churn Drivers
-* **Contract Structure:** Month-to-month agreements carry markedly higher churn risk than 1-year or 2-year contracts.
-* **Early Tenure Window:** New subscribers in their first 1–12 months are far more likely to leave than established customers.
-* **Support & Security Add-Ons:** Subscribers without online security or technical support—especially on fiber-optic plans—show elevated churn risk.
+### What Drives Churn Most
+- **Contract Length:** Month-to-month customers leave much more often than 1-year or 2-year contract customers.
+- **Early Tenure:** Customers in their first 1 to 12 months churn more often than longer-tenured ones.
+- **Support & Security Add-Ons:** Accounts without online security or tech support—especially on fiber internet—tend to churn at higher rates.
 
 ## Project Structure
 ```text
-├── .github/workflows/   # GitHub Actions CI (linting + unit tests)
+├── .github/workflows/   # GitHub Actions workflow for linting and tests
 ├── data/                # Telco Customer Churn dataset
-├── models/              # Serialized scikit-learn pipeline (churn_pipeline.pkl)
-├── notebooks/           # Exploratory notebooks (t_book.ipynb)
-├── src/                 # Training and scoring modules (train.py, predict.py)
-├── tests/               # Pytest test suite (conftest.py, test_app.py, test_predict.py, test_train.py)
-├── .gitignore           # Ignored files and environments
-├── .python-version      # Python version specification
-├── app.py               # FastAPI inference service
-├── LICENSE              # Repository license
-├── main.py              # Entrypoint script
-├── Makefile             # Standard commands for lint, test, and workflows
-├── README.md            # Project documentation and evaluation summary
-└── requirements.txt     # Python dependencies
+├── models/              # Saved scikit-learn pipeline (churn_pipeline.pkl)
+├── notebooks/           # Exploratory notebook (t_book.ipynb)
+├── src/                 # Training and prediction code (train.py, predict.py)
+├── tests/               # Pytest files (conftest.py, test_app.py, test_predict.py, test_train.py)
+├── .gitignore           # Ignored files and virtual environments
+├── .python-version      # Python version for the project
+├── app.py               # FastAPI app and routes
+├── LICENSE              # Project license
+├── Makefile             # Commands for setup, tests, coverage, formatting, linting, and running
+├── README.md            # Project overview, metrics, and setup guide
+└── requirements.txt     # Python packages needed to run the project
