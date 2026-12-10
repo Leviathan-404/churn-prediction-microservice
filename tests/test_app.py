@@ -65,7 +65,10 @@ def test_predict_valid_input():
     assert isinstance(data["Churn_probability"], float)
     assert 0.0 <= data["Churn_probability"] <= 1.0
     assert data["Risk_level"] in {"LOW RISK", "MEDIUM RISK", "HIGH RISK"}
-    assert isinstance(data["Recommended_action"], str) and len(data["Recommended_action"]) > 0
+    assert (
+        isinstance(data["Recommended_action"], str)
+        and len(data["Recommended_action"]) > 0
+    )
 
 
 def test_predict_invalid_input_returns_422():

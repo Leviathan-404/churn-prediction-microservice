@@ -9,7 +9,7 @@ from sklearn.metrics import classification_report
 from sklearn.model_selection import (
     train_test_split,
     StratifiedKFold,
-    cross_val_score, 
+    cross_val_score,
     cross_val_predict,
 )
 from pathlib import Path

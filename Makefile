@@ -1,9 +1,11 @@
+.PHONY: install coverage test format lint run all
+
 install:
-	pip install --upgrade pip &&\
-		pip install -r requirements.txt
+	python -m pip install --upgrade pip && \
+		python -m pip install -r requirements.txt
 
 coverage:
-	python -m pytest --cov=src --cov=main --cov-report=term-missing
+	python -m pytest --cov=src --cov=app --cov-report=term-missing
 
 test:
 	python -m pytest 
@@ -14,5 +16,7 @@ format:
 lint:
 	pylint --disable=R,C *.py
 
-all:
-	install coverage test format lint
+run:
+	uvicorn app:app --reload
+
+all: install coverage test format lint run
