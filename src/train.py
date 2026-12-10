@@ -6,10 +6,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import classification_report
-from sklearn.model_selection import cross_val_score, cross_val_predict
 from sklearn.model_selection import (
     train_test_split,
     StratifiedKFold,
+    cross_val_score, 
+    cross_val_predict,
 )
 from pathlib import Path
 from xgboost import XGBClassifier
