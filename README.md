@@ -50,8 +50,14 @@ Instead of relying on a single `0.50` cutoff, predicted churn probabilities ($P(
 ├── .github/workflows/   # GitHub Actions CI (linting + unit tests)
 ├── data/                # Telco Customer Churn dataset
 ├── models/              # Serialized scikit-learn pipeline (churn_pipeline.pkl)
-├── src/                 # Preprocessing, training, and scoring modules
-├── tests/               # Pytest unit and data-validation tests
+├── notebooks/           # Exploratory notebooks (t_book.ipynb)
+├── src/                 # Training and scoring modules (train.py, predict.py)
+├── tests/               # Pytest test suite (conftest.py, test_app.py, test_predict.py, test_train.py)
+├── .gitignore           # Ignored files and environments
+├── .python-version      # Python version specification
+├── app.py               # FastAPI inference service
+├── LICENSE              # Repository license
+├── main.py              # Entrypoint script
 ├── Makefile             # Standard commands for lint, test, and workflows
-├── requirements.txt     # Pinned/listed Python dependencies
-└── README.md            # Project documentation and evaluation summary
+├── README.md            # Project documentation and evaluation summary
+└── requirements.txt     # Python dependencies
