@@ -1,3 +1,5 @@
+[![CI](https://github.com/Leviathan-404/churn-prediction-microservice/actions/workflows/main.yml/badge.svg)](https://github.com/Leviathan-404/churn-prediction-microservice/actions/workflows/main.yml)
+
 # Telco Customer Churn Prediction
 
 Production-oriented customer churn scoring pipeline built with Python, `scikit-learn`, and automated CI checks—translating subscriber risk probabilities into prioritized retention tiers.
