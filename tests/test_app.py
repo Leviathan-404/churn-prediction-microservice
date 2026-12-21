@@ -53,15 +53,14 @@ def test_health_check():
 
 
 def test_health_returns_503_when_model_missing():
-    """Verify /health returns 503 if the model is not loaded on app.state."""
+    """Verify /health returns 503 when no model is available."""
     with TestClient(app) as client:
-        previous_model = getattr(app.state, "model", None)
-        app.state.model = None
-        try:
-            response = client.get("/health")
-            assert response.status_code == 503
-        finally:
-            app.state.model = previous_model
+        client.app.state.model = None
+
+        response = client.get("/health")
+
+        assert response.status_code == 503
+        assert response.json() == {"detail": "Model not loaded"}
 
 
 def test_predict_valid_input():
