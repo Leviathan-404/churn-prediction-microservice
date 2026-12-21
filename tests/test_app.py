@@ -4,8 +4,6 @@ from fastapi.testclient import TestClient
 
 from app import app
 
-client = TestClient(app)
-
 
 def _valid_customer_payload() -> dict:
     """Return a valid subscriber payload matching CustomerData."""
@@ -34,49 +32,68 @@ def _valid_customer_payload() -> dict:
 
 def test_root_status():
     """Verify root endpoint returns online status and API name."""
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json() == {
-        "api_name": "Telco Churn Prediction API",
-        "status": "online",
-    }
+    with TestClient(app) as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert response.json() == {
+            "api_name": "Telco Churn Prediction API",
+            "status": "online",
+        }
 
 
 def test_health_check():
-    """Verify health endpoint returns healthy status."""
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
+    """Verify health endpoint returns healthy and model-loaded status."""
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {
+            "status": "healthy",
+            "model_loaded": True,
+        }
+
+
+def test_health_returns_503_when_model_missing():
+    """Verify /health returns 503 if the model is not loaded on app.state."""
+    with TestClient(app) as client:
+        previous_model = getattr(app.state, "model", None)
+        app.state.model = None
+        try:
+            response = client.get("/health")
+            assert response.status_code == 503
+        finally:
+            app.state.model = previous_model
 
 
 def test_predict_valid_input():
     """Verify /predict scores a real payload and returns expected keys and types."""
-    payload = _valid_customer_payload()
-    response = client.post("/predict", json=payload)
+    with TestClient(app) as client:
+        payload = _valid_customer_payload()
+        response = client.post("/predict", json=payload)
 
-    assert response.status_code == 200
-    data = response.json()
+        assert response.status_code == 200
+        data = response.json()
 
-    assert "Churn_prediction" in data
-    assert "Churn_probability" in data
-    assert "Risk_level" in data
-    assert "Recommended_action" in data
+        assert "Churn_prediction" in data
+        assert "Churn_probability" in data
+        assert "Risk_level" in data
+        assert "Recommended_action" in data
 
-    assert isinstance(data["Churn_probability"], float)
-    assert 0.0 <= data["Churn_probability"] <= 1.0
-    assert data["Risk_level"] in {"LOW RISK", "MEDIUM RISK", "HIGH RISK"}
-    assert (
-        isinstance(data["Recommended_action"], str)
-        and len(data["Recommended_action"]) > 0
-    )
+        assert isinstance(data["Churn_probability"], float)
+        assert 0.0 <= data["Churn_probability"] <= 1.0
+        assert data["Risk_level"] in {"LOW RISK", "MEDIUM RISK", "HIGH RISK"}
+        assert (
+            isinstance(data["Recommended_action"], str)
+            and len(data["Recommended_action"]) > 0
+        )
 
 
 def test_predict_invalid_input_returns_422():
     """Verify /predict rejects bad category values and negative numbers with 422."""
-    bad_enum_payload = _valid_customer_payload()
-    bad_enum_payload["Contract"] = "Weekly"
-    assert client.post("/predict", json=bad_enum_payload).status_code == 422
+    with TestClient(app) as client:
+        bad_enum_payload = _valid_customer_payload()
+        bad_enum_payload["Contract"] = "Weekly"
+        assert client.post("/predict", json=bad_enum_payload).status_code == 422
 
-    bad_numeric_payload = _valid_customer_payload()
-    bad_numeric_payload["tenure"] = -3
-    assert client.post("/predict", json=bad_numeric_payload).status_code == 422
+        bad_numeric_payload = _valid_customer_payload()
+        bad_numeric_payload["tenure"] = -3
+        assert client.post("/predict", json=bad_numeric_payload).status_code == 422

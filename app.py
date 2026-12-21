@@ -1,12 +1,13 @@
 """FastAPI inference service for Telco Customer Churn prediction."""
 
+from contextlib import asynccontextmanager
 from enum import Enum
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from src.predict import predict_churn
+from src.predict import load_model, predict_churn
 
 
 class GenderEnum(str, Enum):
@@ -149,10 +150,20 @@ class CustomerData(BaseModel):
     TotalCharges: float = Field(ge=0, description="Cumulative billed charges")
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Load the churn model once at startup and release it on shutdown."""
+    app.state.model = load_model()
+    yield
+    if hasattr(app.state, "model"):
+        del app.state.model
+
+
 app = FastAPI(
     title="Telco Churn Prediction API",
     description="Predicts subscriber churn probability, risk tier, and retention action.",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 
@@ -163,17 +174,24 @@ def get_api_status():
 
 
 @app.get("/health")
-def get_api_health():
-    """Return health check status."""
-    return {"status": "healthy"}
+def get_api_health(request: Request):
+    """Return health and model readiness status."""
+    model = getattr(request.app.state, "model", None)
+    if model is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+    return {"status": "healthy", "model_loaded": True}
 
 
 @app.post("/predict")
-def predict(customer_data: CustomerData):
+def predict(customer_data: CustomerData, request: Request):
     """Score a single subscriber record and return risk tier and retention action."""
+    model = getattr(request.app.state, "model", None)
+    if model is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+
     try:
         customer_data_dict = customer_data.model_dump()
-        results = predict_churn(customer_data_dict)
+        results = predict_churn(customer_data_dict, model=model)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
