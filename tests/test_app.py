@@ -1,5 +1,8 @@
 """Direct integration tests for the FastAPI Telco Churn prediction service."""
 
+from unittest.mock import MagicMock
+
+import app as app_module
 from fastapi.testclient import TestClient
 
 from app import app
@@ -61,6 +64,19 @@ def test_health_returns_503_when_model_missing():
 
         assert response.status_code == 503
         assert response.json() == {"detail": "Model not loaded"}
+
+
+def test_model_loaded_once_at_startup(monkeypatch):
+    """Verify the model is loaded once during application startup."""
+
+    mock_model = MagicMock()
+    mock_loader = MagicMock(return_value=mock_model)
+
+    monkeypatch.setattr(app_module, "load_pipeline", mock_loader)
+
+    with TestClient(app_module.app) as client:
+        assert mock_loader.call_count == 1
+        assert client.app.state.model is mock_model
 
 
 def test_predict_valid_input():

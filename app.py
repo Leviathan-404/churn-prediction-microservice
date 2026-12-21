@@ -194,8 +194,7 @@ def predict(customer_data: CustomerData, request: Request):
         results = predict_churn(customer_data_dict, pipeline=model)
     except Exception as exc:
         raise HTTPException(
-            status_code=500,
-            detail="An internal error occurred during prediction."
+            status_code=500, detail="An internal error occurred during prediction."
         ) from exc
 
     return {
