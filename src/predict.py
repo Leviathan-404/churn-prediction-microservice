@@ -26,9 +26,9 @@ def prepare_input(customer_data: dict[str, Any]):
 
 def get_risk_level(probability: float):
     """Classify churn probability into a business risk tier."""
-    if probability >= 0.7:
+    if probability >= 0.65:
         return "HIGH RISK"
-    if probability >= 0.4:
+    if probability >= 0.30:
         return "MEDIUM RISK"
     return "LOW RISK"
 

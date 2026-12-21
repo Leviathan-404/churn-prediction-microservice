@@ -35,7 +35,7 @@ def data_preprocessing(df: pd.DataFrame):
     # Changing the TotalCharges column into float
     df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
     # Removing unnecessary column
-    df.drop(columns="customerID", errors="ignore")
+    df = df.drop(columns="customerID", errors="ignore")
     # Splitting the dataset into feature and target columns
     X = df.drop(columns=["Churn"], errors="ignore")
     y = df["Churn"].map(churn_mapping)
