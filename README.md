@@ -11,7 +11,7 @@ A FastAPI service and machine learning pipeline built with Python and `scikit-le
 ## Overview
 Keeping existing telecom customers is usually much cheaper than signing up new ones. Using the IBM Telco Customer Churn dataset (`7,043` customer records covering account, service, and billing details), this project covers data cleaning, model training, API validation, and risk grouping:
 
-- **Consistent Preprocessing:** Turns blank or space-only values in `TotalCharges` (common for brand-new accounts) into missing values (`NaN`) and keeps all cleaning, encoding, and scaling inside one `scikit-learn` pipeline (`churn_pipeline.pkl`) so training and serving use the exact same steps.
+- **Consistent Preprocessing:** Turns blank or space-only values in `TotalCharges` (common for brand-new accounts) into missing values (`NaN`) and keeps all cleaning, and encoding inside one `scikit-learn` pipeline (`churn_pipeline.pkl`) so training and serving use the exact same steps.
 - **Cross-Validation & Holdout Checks:** Evaluates the model with 5-fold stratified cross-validation (`n = 5,634`) and a held-out stratified test split (`n = 1,409`).
 - **Risk Tiers:** Turns predicted churn probabilities into three clear buckets (`LOW RISK`, `MEDIUM RISK`, `HIGH RISK`) to help prioritize retention follow-ups.
 - **Automated Checks:** Runs `pytest`, `pytest-cov`, `black`, and `pylint` locally and in GitHub Actions.
