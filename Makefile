@@ -1,3 +1,4 @@
+
 .PHONY: install coverage test format lint run all
 
 install:
@@ -19,4 +20,4 @@ lint:
 run:
 	uvicorn app:app --reload
 
-all: install coverage format lint
+all: install test coverage format lint
