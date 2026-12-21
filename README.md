@@ -142,9 +142,11 @@ curl -X POST "[http://127.0.0.1:8000/predict](http://127.0.0.1:8000/predict)" \
 ```
 Example Response
 ``` bash
-{
+{ 
+  "Churn_prediction": 1,
   "churn_probability": 0.74,
-  "risk_level": "HIGH RISK"
+  "risk_level": "HIGH RISK",
+  "Recommended_action": "Immediate proactive outreach required. Offer a 12-month contract lock in with a 15% discount or premium tech support."
 }
 ```
 ## Development & Quality Workflows
