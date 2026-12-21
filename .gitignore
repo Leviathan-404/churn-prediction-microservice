@@ -1,9 +1,10 @@
-# Byte-compiled / optimized / DLL files
+
+# Python bytecode / optimized files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Environment variables & sensitive info
+# Environment variables / secrets
 .env
 .env.*
 !.env.example
@@ -16,7 +17,7 @@ ENV/
 .venv/
 churn/
 
-# Testing & linting caches / reports
+# Testing / linting / coverage
 .pytest_cache/
 .coverage
 coverage.xml
@@ -25,10 +26,10 @@ htmlcov/
 .ruff_cache/
 pylint.log
 
-# Jupyter / exploratory notebooks
+# Jupyter
 .ipynb_checkpoints/
 
-# IDE / Editor configuration
+# IDE / editors
 .vscode/
 .idea/
 
@@ -36,6 +37,10 @@ pylint.log
 .DS_Store
 Thumbs.db
 
-# Temporary / testing files
-.pytest_cache/
+# Temporary files / logs
 *.log
+
+# Build / distribution
+build/
+dist/
+*.egg-info/
