@@ -217,11 +217,9 @@ churn-prediction-microservice/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/churn-prediction-microservice.git
+git clone https://github.com/Leviathan-404/churn-prediction-microservice.git
 cd churn-prediction-microservice
 ```
-
-Replace `YOUR_USERNAME` with your GitHub username.
 
 ### 2. Create a Virtual Environment
 
