@@ -10,7 +10,6 @@ from sklearn.compose import ColumnTransformer
 import pandas as pd
 import numpy as np
 import joblib
-import pytest
 
 
 def test_data_preprocessing(sample_df: pd.DataFrame):
@@ -74,7 +73,7 @@ def test_evaluate(sample_df, capsys):
     X_train, _, y_train, _ = data_preprocessing(sample_df)
     ct = build_transformer(X_train)
     pipe = build_pipeline(ct)
-    cv_scores = evaluate(pipe, X_train, y_train)
+    evaluate(pipe, X_train, y_train)
     read_results = capsys.readouterr()
     assert len(read_results.out) > 0
 

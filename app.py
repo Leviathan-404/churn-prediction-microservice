@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from src.predict import load_model, predict_churn
+from src.predict import load_pipeline, predict_churn
 
 
 class GenderEnum(str, Enum):
@@ -151,12 +151,12 @@ class CustomerData(BaseModel):
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(application: FastAPI):
     """Load the churn model once at startup and release it on shutdown."""
-    app.state.model = load_model()
+    application.state.model = load_pipeline()
     yield
-    if hasattr(app.state, "model"):
-        del app.state.model
+    if hasattr(application.state, "model"):
+        del application.state.model
 
 
 app = FastAPI(
@@ -191,9 +191,12 @@ def predict(customer_data: CustomerData, request: Request):
 
     try:
         customer_data_dict = customer_data.model_dump()
-        results = predict_churn(customer_data_dict, model=model)
+        results = predict_churn(customer_data_dict, pipeline=model)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred during prediction."
+        ) from exc
 
     return {
         "Churn_prediction": results["Churn_prediction"],
